@@ -456,5 +456,28 @@ class TicketServiceTest {
 
         verify(ticketRepository, never()).save(any());
     }
+
+    @Test
+    void getOwn_byAdminForSomeoneElsesTicket_throwsForbidden() {
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticketOwnedBy(1L)));
+
+        assertThatThrownBy(() -> ticketService.getOwn(10L, admin))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void getOwn_byOwner_returnsTicket() {
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticketOwnedBy(1L)));
+
+        assertThat(ticketService.getOwn(10L, user).id()).isEqualTo(10L);
+    }
+
+    @Test
+    void getOwn_missingTicket_throwsNotFound() {
+        when(ticketRepository.findById(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> ticketService.getOwn(10L, user))
+                .isInstanceOf(NotFoundException.class);
+    }
 }
 

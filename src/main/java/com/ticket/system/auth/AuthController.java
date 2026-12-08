@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,13 +23,20 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 @Validated
 @Tag(name = "Auth", description = "Register, log in and out")
 public class AuthController {
 
     private final AuthService authService;
-    private final TokenBucketLimiter tokenBucketLimiter;
+    private final TokenBucketLimiter loginLimiter;
+
+    public AuthController(AuthService authService,
+                          @Qualifier("loginLimiter") TokenBucketLimiter loginLimiter) {
+        this.authService = authService;
+        this.loginLimiter = loginLimiter;
+    }
+
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@RequestBody @Valid RegisterRequest registerRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(registerRequest));
@@ -43,7 +51,7 @@ public class AuthController {
     })
     @PostMapping("/login")
     public ResponseEntity<UserResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse){
-        var decision=tokenBucketLimiter.tryAcquire(httpServletRequest.getRemoteAddr());
+        var decision = loginLimiter.tryAcquire(httpServletRequest.getRemoteAddr());
         if(!decision.allowed()){
             throw new TooManyRequestsException("Too many login attempts. Please try again later.",
                     decision.retryAfterSeconds());
