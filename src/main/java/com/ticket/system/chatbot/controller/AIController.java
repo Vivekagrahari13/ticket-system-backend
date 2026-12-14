@@ -49,7 +49,11 @@ public class AIController {
     public String newPost(
             @RequestParam(value = "topic",
                     defaultValue = "JDK Virtual Threads") String topic) {
-
+        // A system message in LLMS is a special type of inout that provides high-level instrutions, context or behavioral
+        // guidelines to the model before it processes user queries. Think of it as the "behind-the-scenes"
+        // instructions that shape how the AI should respond.
+        //
+        //Use it as a guide or a restriction/constraint to the model's behavior.
 
         return chatClient.prompt()
                 .system(Constants.BLOG_SYSTEM_PROMPT)

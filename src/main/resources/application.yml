@@ -47,6 +47,10 @@ spring:
 
     google:
       genai:
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            model: gemini-embedding-001
         api-key: ${GEMINI_API_KEY}
         chat:
           model: gemini-3.5-flash-lite

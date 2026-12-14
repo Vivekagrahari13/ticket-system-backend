@@ -8,6 +8,7 @@ import com.ticket.system.ticket.dto.TicketResponse;
 import com.ticket.system.ticket.enums.TicketStatus;
 import com.ticket.system.ticket.service.TicketService;
 
+import com.ticket.system.user.enums.Role;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -56,11 +57,19 @@ public class TicketReadTools {
         }
 
         try {
-            Page<TicketResponse> tickets = ticketService.listMine(
-                    ticketStatus,
-                    PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt")),
-                    me
-            );
+            Page<TicketResponse> tickets;
+            if (me.getRole() != Role.ADMIN) {
+                tickets = ticketService.listMine(
+                        ticketStatus,
+                        PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt")),
+                        me);
+            } else {
+                tickets = ticketService.listAll(
+                        ticketStatus,
+                        PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt")),
+                        me);
+
+            }
 
             List<TicketAiView> views = tickets.getContent()
                     .stream()
